@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, String, Float, DateTime, Time
+from sqlalchemy.orm import relationship
 
 from main.database import Base
 
@@ -20,8 +21,12 @@ class WeatherRecord(Base):
     humidity = Column(Integer, nullable=True)
     cloud = Column(Integer, nullable=True)
 
-    precip_mm = Column(Float, nullable=True)
-    precip_in = Column(Float, nullable=True)
-
     sunrise = Column(Time, nullable=True)
     sunset = Column(Time, nullable=True)
+
+    precipitation_info = relationship(
+        "PrecipitationInfo",
+        back_populates="weather_record",
+        uselist=False,
+        cascade="all, delete-orphan"
+    )
