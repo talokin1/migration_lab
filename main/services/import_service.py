@@ -55,8 +55,8 @@ def import_weather_csv(csv_path: str):
                 humidity=get_value(row, "humidity"),
                 cloud=get_value(row, "cloud"),
 
-                precip_mm=get_value(row, "precip_mm"),
-                precip_in=get_value(row, "precip_in"),
+                # precip_mm=get_value(row, "precip_mm"),
+                # precip_in=get_value(row, "precip_in"),
 
                 sunrise=parse_time(get_value(row, "sunrise")),
                 sunset=parse_time(get_value(row, "sunset")),
