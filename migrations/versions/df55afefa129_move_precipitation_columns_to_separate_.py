@@ -69,12 +69,12 @@ def upgrade():
                 ELSE 'HEAVY'
             END AS precipitation_level,
             CASE
-                WHEN precip_mm IS NULL THEN true
-                WHEN precip_mm <= 1 THEN true
-                ELSE false
+                WHEN precip_mm IS NULL THEN 1
+                WHEN precip_mm <= 1 THEN 1
+                ELSE 0
             END AS is_good_to_go_out
         FROM weather_records
-    """)
+        """)
 
     op.drop_column("weather_records", "precip_mm")
     op.drop_column("weather_records", "precip_in")
@@ -91,13 +91,27 @@ def downgrade():
         sa.Column("precip_in", sa.Float(), nullable=True)
     )
 
-    op.execute("""
-        UPDATE weather_records
-        SET
-            precip_mm = precipitation_info.precip_mm,
-            precip_in = precipitation_info.precip_in
-        FROM precipitation_info
-        WHERE weather_records.id = precipitation_info.weather_record_id
-    """)
+    bind = op.get_bind()
+    dialect = bind.dialect.name
+
+    if dialect == "postgresql":
+        op.execute("""
+            UPDATE weather_records
+            SET
+                precip_mm = precipitation_info.precip_mm,
+                precip_in = precipitation_info.precip_in
+            FROM precipitation_info
+            WHERE weather_records.id = precipitation_info.weather_record_id
+        """)
+
+    elif dialect == "mysql":
+        op.execute("""
+            UPDATE weather_records wr
+            JOIN precipitation_info pi
+                ON wr.id = pi.weather_record_id
+            SET
+                wr.precip_mm = pi.precip_mm,
+                wr.precip_in = pi.precip_in
+        """)
 
     op.drop_table("precipitation_info")
